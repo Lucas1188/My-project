@@ -1,100 +1,45 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-public class Goomba : EnemyBase, IDamage, IHealth
+public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
 {
     [SerializeField]
     private float damage;
-    [SerializeField]
-    private float health;
-    private float currentHealth;
     private float currentDamage;
-    public void Buff(float value, DamageBuffOperator damageBuffOperator, TimeSpan timeSpan)
-    {
-        var o_damage = currentDamage;
-        switch (damageBuffOperator)
-        {
-            case DamageBuffOperator.Add:
-                currentDamage += value;
-                break;
-            case DamageBuffOperator.Multiply:
-                currentDamage *= value;
-                break;
-        }
-        if (currentDamage > o_damage || currentDamage <= 0)
-        {
-            currentDamage = o_damage;
-        }
-    }
-
-    public float DealDamage(DamageModificationAttributes[] damageModificationAttributes)
-    {
-        return currentDamage;
-    }
-
-    public void DeBuff(float value, DamageBuffOperator damageBuffOperator, TimeSpan timeSpan)
-    {
-        var o_damage = currentDamage;
-        switch (damageBuffOperator)
-        {
-            case DamageBuffOperator.Add:
-                currentDamage += value;
-                break;
-            case DamageBuffOperator.Multiply:
-                currentDamage *= value;
-                break;
-        }
-        if (currentDamage > o_damage || currentDamage <= 0)
-        {
-            currentDamage = o_damage;
-        }
-    }
-
-    public void TakeDamage(float damage)
-    {
-        if (_currentState != EnemyState.Play) return;
-        if (damage >= 0)
-        {
-            currentHealth -= damage;
-            if (currentHealth <= 0)
-            {
-                this.Die();
-            }
-        }
-    }
-
-    public void TakeHealth(float health)
-    {
-        if (_currentState != EnemyState.Play) return;
-        if (health >= 0)
-        {
-            currentHealth += health;
-            if (currentHealth > health)
-            {
-                currentHealth = health;
-            }
-        }
-    }
+    public List<HealthAttribute> healthAndAttributes;
+    private List<HealthAttribute> _healthAttributes=new();
+    private float _basicHealth;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    protected void Start()
+    protected new void Start()
     {
         base.Start();
-        currentHealth = health;
         currentDamage = damage;
+        foreach (var ha in healthAndAttributes)
+        {
+            _healthAttributes.Add(Instantiate(ha));    
+        }
+        
+        _basicHealth = HealthAttribute.GetBasicHealth(_healthAttributes).value;
     }
-    protected void FixedUpdate()
+    protected new void FixedUpdate()
     {
         base.FixedUpdate();
-        //Debug.Log(this.rigidbody2D.transform.position);
+    }
+    protected void Update()
+    {
+        if (_basicHealth <= 0) Die();
     }
 
 #nullable enable
-
+    private Dictionary<string, float> lastHits = new();
     void OnCollisionEnter2D(Collision2D coll)
     {
         var _dir = this.rigidbody2D.transform.position - coll.transform.position;
-        if (coll.otherCollider.gameObject.CompareTag("Friendly") && _currentState == EnemyState.Play)
+        var collision_tag = coll.gameObject.tag;
+        var collision_layer = coll.gameObject.layer;
+        if (collision_tag == "Player" && _currentState == EnemyState.Play)
         {
             ContactPoint2D[] contacts = new ContactPoint2D[3];
 
@@ -102,23 +47,91 @@ public class Goomba : EnemyBase, IDamage, IHealth
             var c_count = coll.GetContacts(contacts);
             for (int i = 0; i < c_count; i++)
             {
-                Debug.Log(contacts[i].ToString());//Should we directly get the componenet here or go through another manager so we can track stuff?
-                                                  //Test only to change later on
+                Debug.Log("Contacts:" + Vector2.Dot((contacts[i].point - (Vector2)this.transform.position).normalized,Vector2.up).ToString());//Should we directly get the componenet here or go through another manager so we can track stuff?
+                                                                      //Test only to change later on
             }
-            var dmg_modifiers = coll.otherCollider.gameObject.GetComponent<IDamage>().GetDamageModificationAttributes();
-            coll.otherCollider.gameObject.GetComponent<IHealth>().TakeDamage(DealDamage(dmg_modifiers));
+            var player_rb = coll.gameObject.GetComponent<IDamageable>().TakeDamage(new Damage[] {
+                new Damage(){
+                    value = damage,
+                    type= DamageType.Basic,
+                    position_radius = this.rigidbody2D.position
+                }
+            });
         }
-        else if(!coll.otherCollider.gameObject.CompareTag("Ground"))
+        else if (collision_layer == LayerMask.NameToLayer("Obstacle"))
         {
-            
-            this.dir = _dir.x >= 0 ? 1 : -1;
-            Debug.Log($"Goomba Hit something {_dir} {this.rigidbody2D.transform.position} {coll.otherCollider.transform.position}setting dir to {this.dir}");
+            this.dir = Mathf.Sign(_dir.x);// >= 0 ? 1 : -1;
+            //Debug.Log($"Goomba Hit something {_dir} {this.rigidbody2D.transform.position} {coll.otherCollider.transform.position}setting dir to {this.dir}");
             this.rigidbody2D.linearVelocityX = this.dir * this.Speed;
         }
     }
-    public DamageModificationAttributes[]? GetDamageModificationAttributes()
+
+    private PoolingManager? _poolingManager;
+    private int pool_id = -1;
+    [Header("Pooling options")]
+    public bool start_enabled = false;
+
+    PoolingManager IPoolable.poolingManager {get => _poolingManager!; set=>_poolingManager=value;}
+    int IPoolable.pool_id { get => pool_id; set => pool_id=value; }
+    bool IPoolable.start_enabled { get => start_enabled; set => start_enabled= value; }
+
+    public HealthAttribute[] ReportHealthAttributes()
     {
-        return null;
+        return healthAndAttributes.ToArray();
+    }
+
+    public void TakeHealth(HealthAttribute[] healthAndAttributes)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Rigidbody2D TakeDamage(Damage[] damages)
+    {
+        foreach (var damage in damages)
+        {
+            if (damage.type == DamageType.Basic)
+            {
+                _basicHealth -= damage.value;
+            }
+            else if (damage.type == DamageType.Blast)
+            {
+                var blast_pt = (Vector2)damage.position_radius;
+                var dist = Vector2.Distance(this.rigidbody2D.position, blast_pt);
+                var b_effect = damage.position_radius.z;
+                var mag = b_effect > 0 ? dist / b_effect : 1;
+                _basicHealth -= damage.value * mag;
+            }
+        }
+        return this.rigidbody2D;
+    }
+
+    public void MoveToPoint(Vector3 world_coord, Vector3 initial_velocity)
+    {
+        Spawn(world_coord);
+        this.rigidbody2D.linearVelocity = initial_velocity;
+        Enable();
+    }
+
+    public void ResetToReady()
+    {
+        Start();
+    }
+
+    public string GetInstanceType()
+    {
+        return nameof(Goomba);
+    }
+
+    public void OnRelease()
+    {
+        //Debug.Log("Pool manager released this goomba!");
+        this.Disable();
+    }
+
+    public void OnAllocate()
+    {
+        //Debug.Log("Pool manager allocated this goomba");
+        this.Enable();
     }
 #nullable disable
 }
