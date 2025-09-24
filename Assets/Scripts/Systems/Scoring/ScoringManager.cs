@@ -24,7 +24,7 @@ public class ScoringManager : Singleton<ScoringManager>
         {
             ScoreProducers.Add((key, producer));
         }
-
+        _score_bag.TryAdd(key, new());
     }
     void Update()
     {
@@ -33,12 +33,14 @@ public class ScoringManager : Singleton<ScoringManager>
             var delta_score = producer.Item2.UpdateScore();
             if (_score_bag.ContainsKey(producer.Item1))
             {
+                //Debug.Log(producer.Item1 + $" Updating scores: {delta_score}");
                 _score_bag[producer.Item1] += Scores.Zero with { CurrentScore = delta_score };
             }
         }
     }
     private void OnPushUpdateScore(string key, int delta_score)
     {
+        //Debug.Log($"ScoreBag key {key}: {delta_score}");
         if (_score_bag.ContainsKey(key))
         {
             var old_score = _score_bag[key];
@@ -46,6 +48,8 @@ public class ScoringManager : Singleton<ScoringManager>
             {
                 CurrentScore = old_score.CurrentScore + delta_score
             };
+            //Debug.Log($"ScoreBag new Value: {_score_bag[key]}");
+
         }
     }
     public void AddScore(string key, Scores score)
