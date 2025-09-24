@@ -14,7 +14,7 @@ public class EnemyBase : MonoBehaviour
     public float Radius = 10;
     public static int CollisionLayer = 2;
     private float sqr_rad = 0;
-    protected int dir = 1;
+    protected float dir = 1;
     private Vector2 _spawnPoint = Vector2.zero;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected Rigidbody2D rigidbody2D;
@@ -24,7 +24,6 @@ public class EnemyBase : MonoBehaviour
         //Play animation if any
         _currentState = EnemyState.Die;
         Debug.Log($"Goomba instance {gameObject.GetInstanceID()} Died!");
-
     }
     public void Spawn(Vector2 spawn_point)
     {
@@ -35,22 +34,18 @@ public class EnemyBase : MonoBehaviour
     }
     public void Enable()
     {
-        this.enabled = true;
+        this.gameObject.SetActive(true);
         _currentState = EnemyState.Play;
         rigidbody2D.linearVelocityX = Speed;
-        //Start any animation stuff as well;
     }
-    protected void Awake()
+    public void Disable()
     {
-        GameManager.Instance.OnGameStart += Enable;
-    }
-    public void OnDestroy()
-    {
-        GameManager.Instance.OnGameStart -= Enable;
+        if (this.gameObject == null) return;
+        this.gameObject.SetActive(false);
+        _currentState = EnemyState.Freeze;
     }
     protected void Start()
     {
-        Debug.Log("Goomba started");
         collider2D = this.gameObject.GetComponent<Collider2D>();
         rigidbody2D = this.gameObject.GetComponent<Rigidbody2D>();
         if (collider2D == null) Debug.LogError("Did not get collider");
@@ -71,7 +66,7 @@ public class EnemyBase : MonoBehaviour
                 dir = delta_vec2.x >= 0 ? -1 : 1;
                 Debug.Log("Goomba going back to spawn point");
             }
-             rigidbody2D.linearVelocityX = dir * Speed;
+            rigidbody2D.linearVelocityX = dir * Speed;
         }
     }
     protected void FlipDirection()
