@@ -1,35 +1,23 @@
-using System;
-/// <summary>
-/// Defines any defense attributes or special attributes affecting damage to be dealt. 
-/// </summary>
-public record DamageModificationAttributes
+using UnityEngine;
+public enum DamageType
 {
-    public int type { get; set; } //TODO: Fully define damage and defense stack
-    public float value { get; set; }
+    Basic,
+    Blast,
+    Critical,
+    DPS,
 }
-public enum DamageBuffOperator
+public struct Damage
 {
-    Add,
-    Multiply,
+    public float value;
+    public DamageType type;
+    public Vector3 position_radius; //Z value to hold distance information
 }
 #nullable enable
-public interface IDamage
+public interface IDamageable
 {
-    public float DealDamage(DamageModificationAttributes[] damageAttributes);
     /// <summary>
-    /// Debuff will be called by external systems. Implementations should cache the parameters and expire the effects appropriately.
+    /// Implement this callsite as a damageable gameobject. Return a rigidbody for caller to implement further physics effects.
     /// </summary>
-    /// <param name="value">Debuff value</param>
-    /// <param name="damageBuffOperator">Operator to implement</param>
-    /// <param name="timeSpan">Time of effect</param>
-    public void DeBuff(float value, DamageBuffOperator damageBuffOperator, TimeSpan timeSpan);
-    /// <summary>
-    /// Buff will be called by external systems. Implementations should cache the parameters and expire the effects appropriately.
-    /// </summary>
-    /// <param name="value">Debuff value</param>
-    /// <param name="damageBuffOperator">Operator to implement</param>
-    /// <param name="timeSpan">Time of effect</param>
-    public void Buff(float value, DamageBuffOperator damageBuffOperator, TimeSpan timeSpan);
-    public DamageModificationAttributes[]? GetDamageModificationAttributes();
-
+    /// <param name="damages">See Damage struct.</param>
+    public Rigidbody2D TakeDamage(Damage[] damages);
 }
