@@ -1,12 +1,19 @@
+using System;
 using UnityEngine;
-
+/// <summary>
+/// Sorry not sorry about the delta score
+/// </summary>
 public class TimeScoring : MonoBehaviour, IScoreProducer
 {
     public static readonly string key = "TimeScore";
+    public double LevelTime = 400.0;
+    private int secondsSent = 0; 
+    private float RoundStartTime = 0; 
     public int PointsPerSecond = 1;
     public int GameOver()
     {
-        return  PointsPerSecond * (int)GameManager.Instance.GetRoundTime().TotalSeconds;
+        this.enabled = false;
+        return PointsPerSecond * (int)GameManager.Instance.GetRoundTime().TotalSeconds;
     }
     private ScoringManager _scoringManager;
     private ScoringManager.PushUpdateScore _pushUpdateScoredelegate;
@@ -21,6 +28,20 @@ public class TimeScoring : MonoBehaviour, IScoreProducer
     {
         return false;
     }
+    public void Update()
+    {
+        var time = (int)(LevelTime - Time.time + RoundStartTime);
+        if (time < secondsSent)
+        {
+            //Debug.Log($"new {time}, old: {secondsSent}");
+            _pushUpdateScoredelegate(TimeScoring.key, time - secondsSent);
+            secondsSent = time;
+        }
+        if (time <= 0)
+        {
+            GameManager.Instance.InvokeGameOver(this, "Timed Out");
+        }
+    }
 
     public int UpdateScore()
     {
@@ -31,9 +52,11 @@ public class TimeScoring : MonoBehaviour, IScoreProducer
     void Awake()
     {
         ScoringManager.Instance.RegisterProducer(this);
-        GameManager.Instance.OnGameOver += ()=>_pushUpdateScoredelegate(key, GameOver());
-    }
-    void Start()
-    {
+        _pushUpdateScoredelegate(TimeScoring.key, (int)LevelTime);
+        secondsSent = (int)LevelTime;
+        GameManager.Instance.OnGameOver -= () => _pushUpdateScoredelegate(key, GameOver());
+        GameManager.Instance.OnGameOver += () => _pushUpdateScoredelegate(key, GameOver());
+        GameManager.Instance.OnGameStart -= () => { RoundStartTime = Time.time; Debug.Log("GameStart Time"); };
+        GameManager.Instance.OnGameStart += () => { RoundStartTime = Time.time; Debug.Log("GameStart Time"); };
     }
 }
