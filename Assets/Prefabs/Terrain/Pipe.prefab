@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4029102186471598885}
   - component: {fileID: 4703725304986103162}
   - component: {fileID: 3621723668021337490}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: misc-3_47
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -146,7 +146,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6353095386166955307}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Pipe
   m_TagString: Ground
   m_Icon: {fileID: 0}
@@ -181,7 +181,7 @@ GameObject:
   - component: {fileID: 1862632753206361691}
   - component: {fileID: 8251960779493524141}
   - component: {fileID: 6923633380002244639}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: misc-3_18
   m_TagString: Ground
   m_Icon: {fileID: 0}
