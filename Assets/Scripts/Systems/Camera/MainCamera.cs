@@ -3,16 +3,18 @@ using UnityEngine;
 public class MainCamera : MonoBehaviour
 {
     private Camera _camera;
-    public CameraBounds boundsAsset;
+    public BoxCollider2D? boundsAsset;
     void Awake()
     {   //Ensure MainCamera is executing in default time
+        Debug.Log("Camera Awake");
         if (!GameManager.Instance) return;
         GameManager.Instance.OnControllableCharacterChanged += ChangedControllable;
     }
     void OnDestroy()
     {
+        Debug.Log("Camera destroyed");
         if (!GameManager.Instance) return;
-        GameManager.Instance.OnControllableCharacterChanged -= ChangedControllable;       
+        GameManager.Instance.OnControllableCharacterChanged -= ChangedControllable;
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -26,6 +28,7 @@ public class MainCamera : MonoBehaviour
         if (_camera == null)
         {
             //Praying now
+            Debug.Log("Praying");
             if (!GetCamera()) return;
         }
         //Keeping it simple and blindly polling the controllable
@@ -55,17 +58,45 @@ public class MainCamera : MonoBehaviour
         float lerpAmt = Mathf.Clamp(mainControllable.Aggression() * Time.deltaTime, 0.0f, 1f);
         //Debug.Log($"CHR:{screenWorldPt} SCR:{offset_req} TGT:{new_campt} LERP:{lerpAmt} SPT:{screenPixelPt}");
 
-        _camera.transform.position += (new_campt-camera_pos) * lerpAmt;
+        _camera.transform.position += (new_campt - camera_pos) * lerpAmt;
+        ClampToCollider();
     }
     bool GetCamera()
     {
         _camera = this.gameObject.GetComponent<Camera>();
+        boundsAsset = GameManager.Instance!.cameraBounds;
         return _camera != null;
     }
     private IControllable? mainControllable;
     void ChangedControllable(IControllable controllable)
     {
-        boundsAsset = GameManager.Instance!.cameraBounds;
         mainControllable = controllable;
+    }
+     void ClampToCollider()
+    {
+        if (!boundsAsset)
+        {
+            boundsAsset = GameManager.Instance!.cameraBounds;
+            Debug.Log("Grabbing bounds");
+            return;
+        }
+
+        float camHeight = _camera.orthographicSize * 2;
+        float camWidth = camHeight * _camera.aspect;
+
+        Vector3 pos = transform.position;
+
+        // This only clamps to the collider's AABB:
+        Bounds b = boundsAsset.bounds;
+
+        float minX = b.min.x + camWidth / 2;
+        float maxX = b.max.x - camWidth / 2;
+        float minY = b.min.y + camHeight / 2;
+        float maxY = b.max.y - camHeight / 2;
+
+        pos.x = Mathf.Clamp(pos.x, minX, maxX);
+        pos.y = Mathf.Clamp(pos.y, minY, maxY);
+
+        transform.position = pos;
     }
 }

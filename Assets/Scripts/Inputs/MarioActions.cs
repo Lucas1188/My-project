@@ -127,6 +127,24 @@ public partial class @MarioActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""DashRightMod"",
+                    ""type"": ""Button"",
+                    ""id"": ""9e3cb63f-2060-4c93-8f84-4eb7b49d8ba8"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""DashLeftMod"",
+                    ""type"": ""Button"",
+                    ""id"": ""85f5ea38-ff77-4ced-9e3a-a59d1fd55d70"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -189,45 +207,12 @@ public partial class @MarioActions: IInputActionCollection2, IDisposable
                     ""name"": """",
                     ""id"": ""6a3252c1-2fbd-4bc7-9776-3c2a553ca610"",
                     ""path"": ""<Keyboard>/space"",
-                    ""interactions"": ""Tap,Hold"",
+                    ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Keyboard & Mouse"",
                     ""action"": ""Jump"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": ""One Modifier"",
-                    ""id"": ""46eed513-ce47-444d-8f73-74cc4463ab2d"",
-                    ""path"": ""OneModifier"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""DashRight"",
-                    ""isComposite"": true,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": ""modifier"",
-                    ""id"": ""0758730b-ba2b-438a-b02a-93c617f6c992"",
-                    ""path"": ""<Keyboard>/d"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard & Mouse"",
-                    ""action"": ""DashRight"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
-                },
-                {
-                    ""name"": ""binding"",
-                    ""id"": ""4a4de43e-db87-4aab-8cd4-b175f070eabd"",
-                    ""path"": ""<Keyboard>/leftShift"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard & Mouse"",
-                    ""action"": ""DashRight"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
                 },
                 {
                     ""name"": """",
@@ -241,39 +226,6 @@ public partial class @MarioActions: IInputActionCollection2, IDisposable
                     ""isPartOfComposite"": false
                 },
                 {
-                    ""name"": ""One Modifier"",
-                    ""id"": ""9a525cc5-9aec-4170-8a08-87ab4df384f6"",
-                    ""path"": ""OneModifier"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""DashLeft"",
-                    ""isComposite"": true,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": ""modifier"",
-                    ""id"": ""bf9b05f6-2860-4937-8dc9-6c7e3331a83d"",
-                    ""path"": ""<Keyboard>/a"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard & Mouse"",
-                    ""action"": ""DashLeft"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
-                },
-                {
-                    ""name"": ""binding"",
-                    ""id"": ""465ff97d-ae34-4f7f-be2f-d2b64193cf5d"",
-                    ""path"": ""<Keyboard>/leftShift"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard & Mouse"",
-                    ""action"": ""DashLeft"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
-                },
-                {
                     ""name"": """",
                     ""id"": ""92589501-edcb-4cb3-930d-caa3d3206c8e"",
                     ""path"": ""<Keyboard>/a"",
@@ -283,6 +235,72 @@ public partial class @MarioActions: IInputActionCollection2, IDisposable
                     ""action"": ""DashLeft"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""One Modifier"",
+                    ""id"": ""87b8c702-87b8-4a66-8e5e-08fd817b001e"",
+                    ""path"": ""OneModifier(modifiersOrder=2)"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""DashRightMod"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""57beaa33-f9d9-429d-88ba-c8821116e03c"",
+                    ""path"": ""<Keyboard>/leftShift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard & Mouse"",
+                    ""action"": ""DashRightMod"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""binding"",
+                    ""id"": ""92f86caa-ca76-4e91-90e6-b80f449d4a60"",
+                    ""path"": ""<Keyboard>/d"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard & Mouse"",
+                    ""action"": ""DashRightMod"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""One Modifier"",
+                    ""id"": ""ed4d9765-6be7-43f3-b8bf-e0a7d81037d2"",
+                    ""path"": ""OneModifier(modifiersOrder=2)"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""DashLeftMod"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""1a95711a-9260-41bf-a937-0fbb817fcde9"",
+                    ""path"": ""<Keyboard>/leftShift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard & Mouse"",
+                    ""action"": ""DashLeftMod"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""binding"",
+                    ""id"": ""aba5f13b-0650-4830-9bcb-46323fda661f"",
+                    ""path"": ""<Keyboard>/a"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard & Mouse"",
+                    ""action"": ""DashLeftMod"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
                 }
             ]
         }
@@ -312,6 +330,8 @@ public partial class @MarioActions: IInputActionCollection2, IDisposable
         m_MarioMovement_Jump = m_MarioMovement.FindAction("Jump", throwIfNotFound: true);
         m_MarioMovement_DashRight = m_MarioMovement.FindAction("DashRight", throwIfNotFound: true);
         m_MarioMovement_DashLeft = m_MarioMovement.FindAction("DashLeft", throwIfNotFound: true);
+        m_MarioMovement_DashRightMod = m_MarioMovement.FindAction("DashRightMod", throwIfNotFound: true);
+        m_MarioMovement_DashLeftMod = m_MarioMovement.FindAction("DashLeftMod", throwIfNotFound: true);
     }
 
     ~@MarioActions()
@@ -396,6 +416,8 @@ public partial class @MarioActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_MarioMovement_Jump;
     private readonly InputAction m_MarioMovement_DashRight;
     private readonly InputAction m_MarioMovement_DashLeft;
+    private readonly InputAction m_MarioMovement_DashRightMod;
+    private readonly InputAction m_MarioMovement_DashLeftMod;
     /// <summary>
     /// Provides access to input actions defined in input action map "MarioMovement".
     /// </summary>
@@ -423,6 +445,14 @@ public partial class @MarioActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "MarioMovement/DashLeft".
         /// </summary>
         public InputAction @DashLeft => m_Wrapper.m_MarioMovement_DashLeft;
+        /// <summary>
+        /// Provides access to the underlying input action "MarioMovement/DashRightMod".
+        /// </summary>
+        public InputAction @DashRightMod => m_Wrapper.m_MarioMovement_DashRightMod;
+        /// <summary>
+        /// Provides access to the underlying input action "MarioMovement/DashLeftMod".
+        /// </summary>
+        public InputAction @DashLeftMod => m_Wrapper.m_MarioMovement_DashLeftMod;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -461,6 +491,12 @@ public partial class @MarioActions: IInputActionCollection2, IDisposable
             @DashLeft.started += instance.OnDashLeft;
             @DashLeft.performed += instance.OnDashLeft;
             @DashLeft.canceled += instance.OnDashLeft;
+            @DashRightMod.started += instance.OnDashRightMod;
+            @DashRightMod.performed += instance.OnDashRightMod;
+            @DashRightMod.canceled += instance.OnDashRightMod;
+            @DashLeftMod.started += instance.OnDashLeftMod;
+            @DashLeftMod.performed += instance.OnDashLeftMod;
+            @DashLeftMod.canceled += instance.OnDashLeftMod;
         }
 
         /// <summary>
@@ -484,6 +520,12 @@ public partial class @MarioActions: IInputActionCollection2, IDisposable
             @DashLeft.started -= instance.OnDashLeft;
             @DashLeft.performed -= instance.OnDashLeft;
             @DashLeft.canceled -= instance.OnDashLeft;
+            @DashRightMod.started -= instance.OnDashRightMod;
+            @DashRightMod.performed -= instance.OnDashRightMod;
+            @DashRightMod.canceled -= instance.OnDashRightMod;
+            @DashLeftMod.started -= instance.OnDashLeftMod;
+            @DashLeftMod.performed -= instance.OnDashLeftMod;
+            @DashLeftMod.canceled -= instance.OnDashLeftMod;
         }
 
         /// <summary>
@@ -565,5 +607,19 @@ public partial class @MarioActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnDashLeft(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "DashRightMod" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDashRightMod(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "DashLeftMod" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDashLeftMod(InputAction.CallbackContext context);
     }
 }

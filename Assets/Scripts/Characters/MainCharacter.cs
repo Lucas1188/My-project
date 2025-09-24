@@ -1,9 +1,13 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
-public class MainCharacter : MonoBehaviour, IControllable
+public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthAttributes
 {
-    private Rigidbody2D rigidbody2D;
+    private Rigidbody2D rb2D;
     private MarioActions marioActions;
+    private HealthAttribute BasicHealth;
     void Awake()
     {
         GameManager.Instance.RegisterControllable(this);
@@ -16,13 +20,42 @@ public class MainCharacter : MonoBehaviour, IControllable
         marioActions.MarioMovement.DashLeft.canceled += OnDashLeft;
         marioActions.MarioMovement.DashRight.performed += OnDashRight;
         marioActions.MarioMovement.DashRight.canceled += OnDashRight;
+        marioActions.MarioMovement.DashLeftMod.performed += OnDashLeftMod;
+        marioActions.MarioMovement.DashRightMod.performed += OnDashRightMod;
+        animator = this.gameObject.GetComponent<Animator>();
 
     }
+
+
     void Start()
     {
-        this.rigidbody2D = this.gameObject.GetComponent<Rigidbody2D>();
+        foreach (var ha in _BasicHealth)
+        {
+            var h = Instantiate(ha);
+            HealthAttributes.Add(h.type, h);
+        }
+        BasicHealth = HealthAttribute.GetBasicHealth(HealthAttributes.Values.ToList());
+        this.rb2D = this.gameObject.GetComponent<Rigidbody2D>();
         ResetJumpsImmediate();
+        healthbar = SS_HealthBarPool.Instance.SpawnHealthBar(this.gameObject, Vector3.up * defaultUpPosition, BasicHealth);
+        _effectsController.AddEffect(
+            nameof(KnockBackEffect2D),
+            new KnockBackEffect2D(knockBackAmount,
+            0.5f,
+            (t) =>
+                {
+                    moveInput = Vector2.zero;
+                    marioActions?.MarioMovement.Disable();
+                    expectedLockout = t;
+                },
+            () =>
+                {
+                    marioActions?.MarioMovement.Enable();
+                },
+            this.rb2D
+            ));
     }
+    private SSFloatingHealthBar healthbar;
     private void OnEnable()
     {
         marioActions?.MarioMovement.Enable();
@@ -31,6 +64,8 @@ public class MainCharacter : MonoBehaviour, IControllable
     private void OnDisable()
     {
         marioActions?.MarioMovement.Disable();
+        if (healthbar != null) SS_HealthBarPool.Instance.DespawnHealthBar(healthbar);
+        healthbar = null;
     }
     //Controls Section for controllable character
     private bool isInControl;
@@ -39,6 +74,7 @@ public class MainCharacter : MonoBehaviour, IControllable
     public int maxJumps = 2;                 // total jumps available before needing to touch ground
     public float jumpForce = 7f;             // impulse applied when jumping
     public float minJumpInterval = 0.15f;    // minimum seconds between successive jumps
+    public float maxJumpInterval = 0.30f;    // minimum seconds between successive jumps
     public bool holdToRepeat = true;         // if true, holding the jump button will repeatedly jump at minJumpInterval
 
     [Header("Ground detection")]
@@ -59,6 +95,7 @@ public class MainCharacter : MonoBehaviour, IControllable
     public float dashUpAmount = 0.1f;
     public bool useDashCancelMech = true;
     public float dashCancelYAmt = 0.5f;
+    public bool allowDashResetOnGround = true;
 
     [Header("Camera Params")]
     [SerializeField]
@@ -69,6 +106,8 @@ public class MainCharacter : MonoBehaviour, IControllable
     private float targetLookAheadRatio = 0.5f;
     [SerializeField]
     private float lookdirectionDistance = 1f;
+    [Header("Animation overrides")]
+    public float YVelocityThreshold = 2f;
     private Vector2 moveInput;
     private bool jumpHeld = false;
     private int jumpsRemaining;
@@ -76,15 +115,25 @@ public class MainCharacter : MonoBehaviour, IControllable
     private float lastDashTime = -999f;
     private bool dashAvailable = true;
     private bool grounded = false;
-    
+    private bool spritesFacingRight = true;
+    private Animator animator;
+
+    [Header("UI Settings")]
+    [SerializeField]
+    private float defaultUpPosition = 5.0f;
+    [SerializeField]
+    private bool enableDynamicFloating = false;
+
     public void OnControlRemoved()
     {
         isInControl = false;
+        OnDisable();
     }
 
     public bool OnTakeControl()
     {
         isInControl = true;
+        OnEnable();
         return true;
     }
 
@@ -100,18 +149,18 @@ public class MainCharacter : MonoBehaviour, IControllable
     private Vector2 CharacterLookDirection = Vector2.right;
     public Vector2 TargetLookAhead()
     {
-        if (rigidbody2D == null) return Vector2.zero;
+        if (rb2D == null) return Vector2.zero;
         Vector2 bias_dir = Vector2.zero;
-        if (rigidbody2D.linearVelocity.magnitude < lowspeedThreshold)
+        if (rb2D.linearVelocity.magnitude < lowspeedThreshold)
         {
             bias_dir = CharacterLookDirection.normalized;
         }
-        return rigidbody2D.linearVelocity * targetLookAheadRatio + (bias_dir*lookdirectionDistance);
+        return rb2D.linearVelocity * targetLookAheadRatio + (bias_dir * lookdirectionDistance);
     }
     public Vector3 WorldPosition()
     {
-        if (rigidbody2D == null) return Vector2.zero;
-        return rigidbody2D.position;
+        if (rb2D == null) return Vector2.zero;
+        return rb2D.position;
     }
 
     public float Aggression()
@@ -131,47 +180,70 @@ public class MainCharacter : MonoBehaviour, IControllable
     private void OnMovement(InputAction.CallbackContext context)
     {
         moveInput = context.ReadValue<Vector2>();
-        CharacterLookDirection = moveInput.x > 0 ? Vector2.right : Vector2.left;
+        if (!context.canceled)
+        {
+            CharacterLookDirection = moveInput.x > 0 ? Vector2.right : Vector2.left;
+            animator.SetBool("isRunning", true);
+        }
+        else
+        {
+            animator.SetBool("isRunning", false);
+        }
+
         //Debug.Log($"Moving: {moveInput}");
     }
     private float lastTapTime = 0f;
     private int tapCount = 0;
     [Header("Custom Bindings")]
     public float maxTapInterval = 0.25f; // max time allowed between taps
-    private bool CheckDoubleTap()
+    private bool wasRightTap;
+    private bool CheckDoubleTap(bool right)
     {
         float now = Time.time;
-
-        if (now - lastTapTime <= maxTapInterval)
+        if (now - lastTapTime <= maxTapInterval && right == spritesFacingRight)
+        {
             tapCount++;
+        }
         else
+        {
             tapCount = 0; // reset if too slow
-
+        }
+        wasRightTap = right;
         lastTapTime = now;
 
-        if (tapCount == 2) // double-tap detected
+        if (tapCount == 2 && wasRightTap == right && right == spritesFacingRight) // double-tap detected
         {
-            //Debug.Log("Double-tap!");
+            wasRightTap = right;
             tapCount = 0; // reset
             return true;
         }
         return false;
+    }
+    private void OnDashLeftMod(InputAction.CallbackContext context)
+    {
+        // performed = pressed, canceled = released
+        if (context.performed)
+        {
+            TryDash(new Vector2(-1f, dashUpAmount).normalized);
+        }
+    }
+    private void OnDashRightMod(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            TryDash(new Vector2(1f, dashUpAmount).normalized);
+        }
     }
     private void OnDashLeft(InputAction.CallbackContext context)
     {
         // performed = pressed, canceled = released
         if (context.performed)
         {
-            if (CheckDoubleTap())
+            if (CheckDoubleTap(false) && dashAvailable)
             {
                 //Debug.Log($"Dash Left");
                 TryDash(new Vector2(-1f, dashUpAmount).normalized);
             }
-        }
-        else if (context.canceled)
-        {
-            // reset dash availability when released
-            dashAvailable = true;
         }
     }
 
@@ -180,7 +252,7 @@ public class MainCharacter : MonoBehaviour, IControllable
     {
         if (context.performed)
         {
-            if (CheckDoubleTap())
+            if (CheckDoubleTap(true) && dashAvailable)
             {
                 //Debug.Log($"Dash Right");
                 TryDash(new Vector2(1f, dashUpAmount).normalized);
@@ -197,45 +269,72 @@ public class MainCharacter : MonoBehaviour, IControllable
         // check cooldown and availability
         if (!dashAvailable) return;
         if (Time.time - lastDashTime < dashCooldown) return;
-        rigidbody2D.linearVelocityX = 0;
+        rb2D.linearVelocityX = 0;
         if (useDashCancelMech)
         {
-            rigidbody2D.linearVelocityY = rigidbody2D.linearVelocityY * Mathf.Clamp01(dashCancelYAmt * Time.fixedDeltaTime);
+            rb2D.linearVelocityY = rb2D.linearVelocityY * Mathf.Clamp01(dashCancelYAmt * Time.fixedDeltaTime);
         }
 
         // add impulse dash
-        rigidbody2D.AddForce(dir.normalized * dashForce, ForceMode2D.Impulse); //Maybe we add a little up later especially if we have sloped terrain
+        rb2D.AddForce(dir.normalized * dashForce, ForceMode2D.Impulse); //Maybe we add a little up later especially if we have sloped terrain
 
         lastDashTime = Time.time;
         dashAvailable = false;
     }
     void Update()
     {
-        
+        if ((CharacterLookDirection.x < 0f && spritesFacingRight) || (CharacterLookDirection.x > 0f && !spritesFacingRight))
+        {
+            var ls = transform.localScale;
+            ls.x = -ls.x;
+            transform.localScale = ls;
+            spritesFacingRight = !spritesFacingRight;
+        }
+        if (Time.time - lastTapTime > maxTapInterval)
+        {
+            tapCount = 0;
+        }
+        if (BasicHealth.value <= 0)
+        {
+            GameManager.Instance.InvokeGameOver(this, "Character died!");
+        }
+        if (_effectsController != null)
+        {
+            _effectsController.OnUpdate();
+        }
+        //Sprite management here
     }
     void FixedUpdate()
     {
-        if (holdToRepeat && jumpHeld && Time.time - lastJumpTime >= minJumpInterval)
+        if (holdToRepeat && jumpHeld)
         {
             TryJump();
         }
 
-        float currentX = rigidbody2D.linearVelocity.x;
-
+        float currentX = rb2D.linearVelocityX;
+        float currentY = rb2D.linearVelocityY;
+        if (currentY > YVelocityThreshold)
+        {
+            animator.SetBool("isJumping", true);
+        }
+        else
+        {
+            animator.SetBool("isJumping", false);
+        }
         if (Mathf.Abs(currentX) < lowspeedThreshold)
         {
-            rigidbody2D.AddForce(new Vector2(moveInput.x * initialImpulse, 0f), ForceMode2D.Impulse);
+            rb2D.AddForce(new Vector2(moveInput.x * initialImpulse, 0f), ForceMode2D.Impulse);
         }
         // if under max speed, add force in the input direction
         else if (Mathf.Abs(currentX) < maxMoveSpeed)
         {
-            rigidbody2D.AddForce(new Vector2(moveInput.x * acceleration, 0f), ForceMode2D.Force);
+            rb2D.AddForce(new Vector2(moveInput.x * acceleration, 0f), ForceMode2D.Force);
         }
         if (useCancelMech)
         {
-            if ((rigidbody2D.linearVelocityX > 0 && moveInput.x < 0) || (rigidbody2D.linearVelocityX < 0 && moveInput.x > 0))
+            if ((rb2D.linearVelocityX > 0 && moveInput.x < 0) || (rb2D.linearVelocityX < 0 && moveInput.x > 0)) //Detect if we are pressing the opposite from the current direction
             {
-                rigidbody2D.linearVelocityX = Mathf.Clamp01(velCancelAmt * Time.fixedDeltaTime) * rigidbody2D.linearVelocityX;
+                rb2D.linearVelocityX = Mathf.Clamp01(velCancelAmt * Time.fixedDeltaTime) * rb2D.linearVelocityX;
             }
         }
     }
@@ -248,19 +347,18 @@ public class MainCharacter : MonoBehaviour, IControllable
     // Called when jump input is released
     private void OnJumpCanceled(InputAction.CallbackContext ctx)
     {
-        Debug.Log("Jump Cancelled");
+        //Debug.Log("Jump Cancelled");
         jumpHeld = false;
     }
     private void TryJump()
     {
         // respect minimum interval between jumps
         if (Time.time - lastJumpTime < minJumpInterval) return;
-
         if (jumpsRemaining <= 0) return;
-        //Cancel
-        rigidbody2D.linearVelocityY = 0;
+        //Cancel 
+        rb2D.linearVelocityY *= 0.5f;
         // Execute jump
-        rigidbody2D.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+        rb2D.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
 
         lastJumpTime = Time.time;
         jumpsRemaining--;
@@ -269,7 +367,13 @@ public class MainCharacter : MonoBehaviour, IControllable
     {
         jumpsRemaining = maxJumps;
         // allow immediate jump after landing
-        lastJumpTime = Time.time - minJumpInterval;
+        lastJumpTime = Time.time - minJumpInterval * 2;
+    }
+    private void ResetDashImmediate()
+    {
+        dashAvailable = true;
+        lastDashTime = Time.time - dashCooldown * 2;
+        tapCount = 0;
     }
     void OnCollisionExit2D(Collision2D collision)
     {
@@ -284,9 +388,74 @@ public class MainCharacter : MonoBehaviour, IControllable
     {
         if (collision.gameObject.CompareTag("Ground"))
         {
-            Debug.Log("Grounded");
-            grounded = true;
-            ResetJumpsImmediate();
+            if (collision.gameObject.transform.position.y < this.rb2D.position.y)
+            {
+                //Debug.Log("Grounded");
+                ResetJumpsImmediate();
+                if (allowDashResetOnGround)
+                {
+                    ResetDashImmediate();
+                }
+                grounded = true;
+            }
         }
     }
+    private Dictionary<string, HealthAttribute> HealthAttributes = new();
+    [SerializeField]
+    private List<HealthAttribute> _BasicHealth;
+    Rigidbody2D IDamageable.TakeDamage(Damage[] damages)
+    {
+        foreach (var d in damages)
+        {
+            switch (d.type)
+            {
+                case DamageType.Basic:
+                    HealthAttributes[HealthAttribute.HealthKey].value -= d.value;
+                    if (_effectsController != null)
+                    {
+                        var eff = _effectsController.GetEffect(nameof(KnockBackEffect2D));
+                        eff.Start(new Vector3[] { (this.transform.position - d.position_radius).normalized });
+                        Debug.LogWarning($"Contact: {(this.transform.position - d.position_radius).x}");
+                    }
+                    break;
+            }
+        }
+        return null;
+    }
+
+    public HealthAttribute[] ReportHealth()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void TakeHealth(HealthAttribute[] healthAndAttributes)
+    {
+        throw new NotImplementedException();
+    }
+
+    HealthAttribute[] IHealthAttributes.ReportHealthAttributes()
+    {
+        throw new NotImplementedException();
+    }
+
+    void IHealthAttributes.TakeHealth(HealthAttribute[] healthAndAttributes)
+    {
+        foreach (var ha in healthAndAttributes)
+        {
+            if (HealthAttributes.ContainsKey(ha.type))
+            {
+                HealthAttributes[ha.type] += ha;
+            }
+            else
+            {
+                HealthAttributes.Add(ha.type, ha);
+            }
+        }
+    }
+    private EffectController _effectsController = new();
+    [Header("External Effects")]
+    [SerializeField]
+    private float knockBackAmount;
+    private float expectedLockout = 0f;
+
 }
