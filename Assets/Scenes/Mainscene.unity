@@ -8680,6 +8680,9 @@ MonoBehaviour:
   degreeVariance: 0
   seed: 0
   maxDistance: 10
+  canDamage:
+    serializedVersion: 2
+    m_Bits: 64
   gunPoint: {fileID: 2027067514}
 --- !u!199 &1587409272
 ParticleSystemRenderer:
