@@ -1,7 +1,4 @@
 using System.Collections.Concurrent;
-using System.Linq;
-using Unity.Collections;
-using Unity.Jobs;
 using UnityEngine;
 
 #nullable enable
@@ -12,6 +9,7 @@ public class Handgun : MonoBehaviour, IWieldable
     public float degreeVariance;
     public int seed;
     public float maxDistance;
+    public LayerMask canDamage;
     public Transform gunPoint;
     private Animator animator;
     private ParticleSystem bulletLine;
@@ -115,9 +113,9 @@ public class Handgun : MonoBehaviour, IWieldable
     {
         if (_total_fire > 0)
         {
-            for (int i = _total_fire - 1; i >= 0; i++)
+            for (int i = _total_fire - 1; i >= 0; i--)
             {
-                _raycastHits.Enqueue(Physics2D.Raycast(this.gunPoint.position, Vector2.right * Mathf.Sign(this.transform.lossyScale.x), maxDistance));
+                _raycastHits.Enqueue(Physics2D.Raycast(this.gunPoint.position, Vector2.right * Mathf.Sign(this.transform.lossyScale.x), maxDistance,canDamage));
                 _total_fire--;
             }
         }
@@ -162,6 +160,7 @@ public class Handgun : MonoBehaviour, IWieldable
             if (result.collider != null)
             {
                 var _damageable = result.collider.gameObject.GetComponent<IDamageable>();
+                if (_damageable == null) continue;
                 _damageable.TakeDamage(new Damage [] {new(){
                     type = DamageType.Basic,
                     value = 1.5f,
