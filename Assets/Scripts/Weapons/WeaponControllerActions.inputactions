@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "name": "WeaponControllerActions",
+    "maps": [
+        {
+            "name": "WeaponsControl",
+            "id": "8238b78c-f1f7-4bc3-a4c9-5ac68d05a57a",
+            "actions": [
+                {
+                    "name": "PrimaryFire",
+                    "type": "Button",
+                    "id": "8d4312fc-6f50-4fe0-824c-092a5c91280d",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "38cd55d7-993e-4506-93d8-ab86b49dd329",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PrimaryFire",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}

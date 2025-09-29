@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class WeaponsController : MonoBehaviour
 {
@@ -19,6 +20,7 @@ public class WeaponsController : MonoBehaviour
     private string[] _weaponNames;
     public delegate void ActionStateChanged(WeaponAction newWeaponAction);
     public event ActionStateChanged OnActionStateChanged;
+    private WeaponControllerActions weaponInputActions;
     public void Awake()
     {
         var i = 0;
@@ -35,6 +37,18 @@ public class WeaponsController : MonoBehaviour
             i++;
         }
         _weaponNames = names.ToArray();
+        weaponInputActions = new();
+
+        weaponInputActions.WeaponsControl.PrimaryFire.started += (i) =>
+        {
+            Debug.Log("Invoke Primary fire");
+            OnActionStateChanged?.Invoke(WeaponAction.PrimaryFire);
+        };
+        weaponInputActions.WeaponsControl.PrimaryFire.canceled += (i) =>
+        {
+            Debug.Log("Invoke Primary Released");
+            OnActionStateChanged?.Invoke(WeaponAction.PrimaryRelease);
+        };
     }
     public void Start()
     {
@@ -53,15 +67,34 @@ public class WeaponsController : MonoBehaviour
     }
     private void WieldWeapon(int i)
     {
-        if (_current_weapon != null) {
+        if (_current_weapon != null)
+        {
             _current_weapon.UnWielded(i, this);
             _weaponDictionary[i].Wielded(_weaponIndex, this);
-        } else {
+        }
+        else
+        {
             _weaponDictionary[i].Wielded(i, this);
             _weaponIndex = i;
         }
         _current_weapon = _weaponDictionary[i];
         _weaponIndex = i;
     }
-    
+    private void OnEnable()
+    {
+        weaponInputActions?.Enable();
+    }
+    private void OnDisable()
+    {
+        weaponInputActions?.Disable();
+    }
+    public Vector3 AimDirection()
+    {
+        return Vector3.right * Mathf.Sign(this.transform.lossyScale.x);
+    }
+    public void Update()
+    {
+        Debug.DrawLine(this.transform.position, AimDirection()*10+this.transform.position, Color.red);
+    }
+
 }
