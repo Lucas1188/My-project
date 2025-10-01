@@ -38,10 +38,11 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
         this.rb2D = this.gameObject.GetComponent<Rigidbody2D>();
         ResetJumpsImmediate();
         healthbar = SS_HealthBarPool.Instance.SpawnHealthBar(this.gameObject, Vector3.up * defaultUpPosition, BasicHealth);
+
         _effectsController.AddEffect(
             nameof(KnockBackEffect2D),
             new KnockBackEffect2D(knockBackAmount,
-            0.5f,
+            expectedLockout,
             (t) =>
                 {
                     moveInput = Vector2.zero;
@@ -53,7 +54,8 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
                     marioActions?.MarioMovement.Enable();
                 },
             this.rb2D
-            ));
+            )
+        );
     }
     private SSFloatingHealthBar healthbar;
     private void OnEnable()
@@ -96,6 +98,12 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
     public bool useDashCancelMech = true;
     public float dashCancelYAmt = 0.5f;
     public bool allowDashResetOnGround = true;
+    [Header("Forgiveness Timings")]
+    [Range(0,0.3f)]
+    public float coyoteTime;
+    private float _lastGroundedTime;
+    [Range(0, 0.3f)]
+    public float jumpBuffer;
 
     [Header("Camera Params")]
     [SerializeField]
@@ -354,9 +362,13 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
     {
         // respect minimum interval between jumps
         if (Time.time - lastJumpTime < minJumpInterval) return;
-        if (jumpsRemaining <= 0) return;
+        if (jumpsRemaining == 0)
+        {
+            lastJumpTime = Time.time; //For jump buffer
+            return;
+        }
         //Cancel 
-        rb2D.linearVelocityY *= 0.5f;
+            rb2D.linearVelocityY *= 0.5f;
         // Execute jump
         rb2D.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
 
@@ -390,8 +402,12 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
         {
             if (collision.gameObject.transform.position.y < this.rb2D.position.y)
             {
-                //Debug.Log("Grounded");
+                Debug.Log("Grounded");
                 ResetJumpsImmediate();
+                if (Time.time - lastJumpTime <= jumpBuffer) //Check jumpbuffer
+                {
+                    TryJump();
+                }
                 if (allowDashResetOnGround)
                 {
                     ResetDashImmediate();
@@ -456,6 +472,7 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
     [Header("External Effects")]
     [SerializeField]
     private float knockBackAmount;
-    private float expectedLockout = 0f;
+    [SerializeField]
+    private float expectedLockout = 0.5f;
 
 }

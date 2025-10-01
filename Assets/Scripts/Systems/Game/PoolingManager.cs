@@ -14,9 +14,21 @@ public class PoolingManager : MonoBehaviour
     public List<GameObject> AuthoringTimeReferences;
     private List<(GameObject, IPoolable)> Pool = new();
     private Stack<int> free_objs = new();
-    void Start()
+    void Awake()
     {
         HandleInitialLoad();
+    }
+    void Start()
+    {
+        foreach (var go in AuthoringTimeReferences)
+        {
+            var poolable = go.GetComponent<IPoolable>();
+            if (poolable.start_enabled)
+            {
+                poolable.ResetToReady();
+                poolable.OnAllocate();
+            }
+        }
     }
     private void HandleInitialLoad()
     {
@@ -25,7 +37,7 @@ public class PoolingManager : MonoBehaviour
         var i = 0;
         if (UseAuthorTimeObjects)
         {
-            Debug.Log("Awake");
+            Debug.Log("Start");
             if (AuthoringTimeReferences != null && AuthoringTimeReferences.Count > 0)
             {
 
@@ -42,11 +54,7 @@ public class PoolingManager : MonoBehaviour
 
                     poolable.pool_id = i;
                     poolable.poolingManager = this;
-                    if (poolable.start_enabled)
-                    {
-                        poolable.ResetToReady();
-                        poolable.OnAllocate();
-                    }
+
                     //Debug.Log($"Attached from reference pool: {i}");
                     i++;
                 }
@@ -67,6 +75,8 @@ public class PoolingManager : MonoBehaviour
     }
     public GameObject Spawn(Vector3 position, Vector3 velocity)
     {
+        Debug.Log( "Spawn Called");
+
         if (free_objs.TryPop(out var idx))
         {
             var obj = Pool[idx];
@@ -77,7 +87,7 @@ public class PoolingManager : MonoBehaviour
             Debug.Log("Spawn");
             return obj.Item1;
         }
-        //Debug.Assert(false, "No more to pop");
+        Debug.Log( "No more to pop");
         return null;
     }
     public void Despawn(int idx)

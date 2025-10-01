@@ -1663,7 +1663,7 @@ MonoBehaviour:
   m_Intensity: 1
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
-  m_ApplyToSortingLayers: 00000000b5ceb5d9
+  m_ApplyToSortingLayers: 00000000b5ceb5d9bb57bfa9
   m_LightCookieSprite: {fileID: 0}
   m_DeprecatedPointLightCookieSprite: {fileID: 0}
   m_LightOrder: 0
@@ -1839,7 +1839,7 @@ ParticleSystem:
   ringBufferLoopRange: {x: 0, y: 1}
   emitterVelocityMode: 1
   looping: 1
-  prewarm: 0
+  prewarm: 1
   playOnAwake: 0
   useUnscaledTime: 0
   autoRandomSeed: 1
@@ -6750,8 +6750,28 @@ PrefabInstance:
       value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: Accel
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: damage
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: knockUpAmount
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
       propertyPath: start_enabled
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: expectedLockout
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: knockBackAmount
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
       propertyPath: healthAndAttributes.Array.size
@@ -6761,6 +6781,14 @@ PrefabInstance:
       propertyPath: 'healthAndAttributes.Array.data[0]'
       value: 
       objectReference: {fileID: 11400000, guid: 17f445baf006d95328fa4737ad06a9fd, type: 2}
+    - target: {fileID: 8136205591360594427, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: m_SortingLayer
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8136205591360594427, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: m_SortingLayerID
+      value: -1447077957
+      objectReference: {fileID: 0}
     - target: {fileID: 8227341481537767310, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
       propertyPath: m_LocalPosition.x
       value: -8.65
@@ -7138,7 +7166,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 1
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 4
 --- !u!61 &980787351
 BoxCollider2D:
@@ -7230,8 +7258,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1447077957
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_Sprite: {fileID: -1730625534, guid: 4d953ee8a2e3043538664e5eb88ff553, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7296,6 +7324,8 @@ MonoBehaviour:
   useDashCancelMech: 1
   dashCancelYAmt: 5.07
   allowDashResetOnGround: 1
+  coyoteTime: 0.099
+  jumpBuffer: 0.3
   cameraLerpAggression: 7.73
   targetCharacterPosition: {x: 0.52, y: 0.7}
   targetLookAheadRatio: 0.1
@@ -7307,6 +7337,7 @@ MonoBehaviour:
   _BasicHealth:
   - {fileID: 11400000, guid: aea8beeaac37d1509b0c0e25ad478863, type: 2}
   knockBackAmount: 15
+  expectedLockout: 0.5
 --- !u!95 &980787355
 Animator:
   serializedVersion: 7
@@ -8650,8 +8681,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1447077957
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_Sprite: {fileID: 5821536382567869614, guid: 1e74de823e76212ea9c335ad90b89904, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -8679,11 +8710,13 @@ MonoBehaviour:
   fireRate: 10
   degreeVariance: 0
   seed: 0
-  maxDistance: 10
+  maxDistance: 20
+  gunDamage: 7.5
   canDamage:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 328
   gunPoint: {fileID: 2027067514}
+  allowAuto: 1
 --- !u!199 &1587409272
 ParticleSystemRenderer:
   serializedVersion: 6
@@ -9335,7 +9368,7 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     randomizeRotationDirection: 0
-    gravitySource: 0
+    gravitySource: 1
     maxNumParticles: 1000
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
@@ -12351,9 +12384,9 @@ ParticleSystem:
         m_NumAlphaKeys: 2
     range: {x: 0, y: 1}
   CollisionModule:
-    enabled: 0
+    enabled: 1
     serializedVersion: 4
-    type: 0
+    type: 1
     collisionMode: 1
     colliderForce: 0
     multiplyColliderForceByParticleSize: 0
@@ -12363,7 +12396,7 @@ ParticleSystem:
     m_Dampen:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0
+      scalar: 0.12
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -12416,7 +12449,7 @@ ParticleSystem:
     m_Bounce:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 1
+      scalar: 0.0175
       minScalar: 1
       maxCurve:
         serializedVersion: 2
@@ -12524,7 +12557,7 @@ ParticleSystem:
     radiusScale: 1
     collidesWith:
       serializedVersion: 2
-      m_Bits: 4294967295
+      m_Bits: 328
     maxCollisionShapes: 256
     quality: 0
     voxelSize: 0.5
@@ -13499,8 +13532,8 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 6094816673418710871, guid: 9fd6d6f1896624493ab9c78e891985dc, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
-  m_PlayOnAwake: 1
+  m_Resource: {fileID: 8300000, guid: 6739c01659ad96d47987f4ddee226b36, type: 3}
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0
@@ -15232,12 +15265,28 @@ PrefabInstance:
       value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: Accel
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
       propertyPath: damage
-      value: 1000
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: knockUpAmount
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
       propertyPath: start_enabled
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: expectedLockout
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: knockBackAmount
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 7034660889520679835, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
       propertyPath: healthAndAttributes.Array.size
@@ -15247,6 +15296,14 @@ PrefabInstance:
       propertyPath: 'healthAndAttributes.Array.data[0]'
       value: 
       objectReference: {fileID: 11400000, guid: 17f445baf006d95328fa4737ad06a9fd, type: 2}
+    - target: {fileID: 8136205591360594427, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: m_SortingLayer
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8136205591360594427, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
+      propertyPath: m_SortingLayerID
+      value: -1447077957
+      objectReference: {fileID: 0}
     - target: {fileID: 8227341481537767310, guid: 330a21dd7c4e99ab4ad7e98d68ca6168, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.86

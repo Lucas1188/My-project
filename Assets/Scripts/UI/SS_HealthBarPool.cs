@@ -4,8 +4,10 @@ public class SS_HealthBarPool : Singleton<SS_HealthBarPool>
 {
     private PoolingManager poolingManager;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public new void Awake()
     {
+        Debug.Log("SSS Pool awake");
+        base.Awake();
         poolingManager = this.gameObject.GetComponent<PoolingManager>();
         if (poolingManager == null) this.gameObject.SetActive(false);
     }
@@ -14,7 +16,7 @@ public class SS_HealthBarPool : Singleton<SS_HealthBarPool>
     public SSFloatingHealthBar SpawnHealthBar(GameObject gameObject, Vector3 Offset, HealthAttribute healthAndAttributes)
     {
         if (gameObject == null) Debug.Log("No GO");
-        if (poolingManager == null) Debug.Log("Where is Pooling manager?");
+        if (poolingManager == null) return null;
         var go = poolingManager.Spawn(gameObject.transform.position + Offset, Vector3.zero).GetComponent<SSFloatingHealthBar>();
         go.Health = healthAndAttributes;
         go.GoTransform = gameObject.transform;

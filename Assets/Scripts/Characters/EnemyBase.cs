@@ -1,3 +1,4 @@
+using UnityEditor.Callbacks;
 using UnityEngine;
 public enum EnemyState
 {
@@ -11,6 +12,7 @@ public class EnemyBase : MonoBehaviour
 
     protected EnemyState _currentState = EnemyState.Pooled;
     public float Speed = 1; // Units Per second
+    public float Accel = 5;
     public float Radius = 10;
     public static int CollisionLayer = 2;
     private float sqr_rad = 0;
@@ -66,14 +68,15 @@ public class EnemyBase : MonoBehaviour
                 dir = delta_vec2.x >= 0 ? -1 : 1;
                 Debug.Log("Goomba going back to spawn point");
             }
-            rigidbody2D.linearVelocityX = dir * Speed;
+            rigidbody2D.AddForce(Vector2.right*(Speed-Mathf.Abs(rigidbody2D.linearVelocity.x))*Accel*dir , ForceMode2D.Force);
+            
         }
     }
     protected void FlipDirection()
     {
         if (rigidbody2D == null) return;
         dir = -dir;
-        rigidbody2D.linearVelocityX = dir * Speed;
+        rigidbody2D.linearVelocityX = -rigidbody2D.linearVelocityX;
     }
     
 }

@@ -1,14 +1,14 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class SSFloatingHealthBar : MonoBehaviour,IPoolable
+public class SSFloatingHealthBar : MonoBehaviour, IPoolable, IScreenSpacePropeties
 {
     [Header("Animation properties")]
     public bool useVerticalLerp = false;
-    [Range(-0.5f,0.5f)]
+    [Range(-0.5f, 0.5f)]
     public float verticalLerpAmount = 0;
     public bool useHorizontalLerp = false;
-    [Range(-1f,1f)]
+    [Range(-1f, 1f)]
     public float horizontalLerpAmount = 0;
     [Range(0, 1f)]
     public float lerpAggression;
@@ -29,7 +29,7 @@ public class SSFloatingHealthBar : MonoBehaviour,IPoolable
     public Vector3 Offset;
     private PoolingManager _poolingManager;
     private int _poolid = -1;
-    public PoolingManager poolingManager { get => _poolingManager; set => _poolingManager=value; }
+    public PoolingManager poolingManager { get => _poolingManager; set => _poolingManager = value; }
     public int pool_id { get => _poolid; set => _poolid = value; }
     public bool start_enabled { get => false; set => _start_enabled = value; }
     private bool _start_enabled;
@@ -43,8 +43,9 @@ public class SSFloatingHealthBar : MonoBehaviour,IPoolable
 
     public void MoveToPoint(Vector3 world_coord, Vector3 initial_velocity)
     {
-        if (rectTransform != null) {
-            rectTransform.position = Camera.main.WorldToScreenPoint(world_coord);    
+        if (rectTransform != null)
+        {
+            rectTransform.position = Camera.main.WorldToScreenPoint(world_coord);
         }
     }
 
@@ -55,7 +56,7 @@ public class SSFloatingHealthBar : MonoBehaviour,IPoolable
 
     public void OnRelease()
     {
-        this.gameObject.SetActive(false);        
+        this.gameObject.SetActive(false);
     }
 
     public void ResetToReady()
@@ -78,7 +79,7 @@ public class SSFloatingHealthBar : MonoBehaviour,IPoolable
             parentRb = GoTransform.gameObject.GetComponent<Rigidbody2D>();
             lastWorldCoord = (Vector3)parentRb.position + Offset;
         }
-        if(parentImage == null) parentImage = GetComponent<Image>();
+        if (parentImage == null) parentImage = GetComponent<Image>();
     }
 
     // Update is called once per frame
@@ -103,16 +104,27 @@ public class SSFloatingHealthBar : MonoBehaviour,IPoolable
             rectTransform.position = Camera.main.WorldToScreenPoint(world_pt);
             lastWorldCoord = world_pt;
             slider.value = Health.value / Health.max;
-            // if (slider.value != last_health && useVisibleOnHitOnly)
-            // {
-            //     if (!fade_started)
-            //     {
-            //         fade_started = true;
-            //         remainingTime = totalFadeTime;
-            //     }
-            //     //Enter start state?
-            // }
-            // last_health = slider.value;
         }
+    }
+
+    public void SetAlpha(float value)
+    {
+        var c = parentImage.color;
+        c.a = value;
+        parentImage.color = c;
+    }
+
+    public void SetColor(Color color)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    public void OverrideTransform(Vector3 newPosition)
+    {
+        throw new System.NotImplementedException();
+    }
+    public void Release()
+    {
+        poolingManager.Despawn(this._poolid);
     }
 }

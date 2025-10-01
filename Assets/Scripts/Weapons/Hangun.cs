@@ -9,6 +9,7 @@ public class Handgun : MonoBehaviour, IWieldable
     public float degreeVariance;
     public int seed;
     public float maxDistance;
+    public float gunDamage;
     public LayerMask canDamage;
     public Transform gunPoint;
     private Animator animator;
@@ -19,7 +20,7 @@ public class Handgun : MonoBehaviour, IWieldable
     private float lastFireTime;
     private float lastTriggerResetTime;
     private bool isTriggerDown = false;
-    private bool allowAuto;
+    public bool allowAuto;
     private float fire_interval;
     //We want to do async raycasts later
 
@@ -80,6 +81,7 @@ public class Handgun : MonoBehaviour, IWieldable
     void Start()
     {
         fire_interval = fireRate < float.MinValue ? float.MaxValue : 1 / fireRate;
+        SetAnimatorToIdle();
     }
     // Update is called once per frame
 
@@ -100,12 +102,17 @@ public class Handgun : MonoBehaviour, IWieldable
                     int total_fires = (int)((cur_time - lastFireTime) / fire_interval);
                     //Schedule raycast?
                     _total_fire += total_fires;
+                    lastFireTime = cur_time;
                     return;
                 }
             }
         }
-        firing = false;
-        SetAnimatorToIdle();
+        else
+        {
+            firing = false;
+            SetAnimatorToIdle();    
+        }
+        
     }
     private int _total_fire = 0;
     private ConcurrentQueue<RaycastHit2D> _raycastHits;
@@ -163,8 +170,8 @@ public class Handgun : MonoBehaviour, IWieldable
                 if (_damageable == null) continue;
                 _damageable.TakeDamage(new Damage [] {new(){
                     type = DamageType.Basic,
-                    value = 1.5f,
-                    position_radius = (Vector3)result.normal+ result.collider.transform.position,
+                    value = gunDamage,
+                    position_radius = ((Vector3)result.point- this.gunPoint.position).normalized,
                 } });
             }
         }

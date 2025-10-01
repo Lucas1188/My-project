@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+#nullable enable
 
 public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
 {
@@ -10,6 +11,15 @@ public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
     public List<HealthAttribute> healthAndAttributes;
     private List<HealthAttribute> _healthAttributes=new();
     private float _basicHealth;
+    private EffectController _effectsController = new();
+    [Header("External Effects")]
+    [SerializeField]
+    private float knockBackAmount;
+    [SerializeField]
+    private float knockUpAmount;
+    [SerializeField]
+    private float expectedLockout = 2f;
+    private SSFloatingHealthBar sSFloatingHealthBar;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected new void Start()
@@ -18,10 +28,28 @@ public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
         currentDamage = damage;
         foreach (var ha in healthAndAttributes)
         {
-            _healthAttributes.Add(Instantiate(ha));    
+            _healthAttributes.Add(Instantiate(ha));
         }
-        
-        _basicHealth = HealthAttribute.GetBasicHealth(_healthAttributes).value;
+        var bha = HealthAttribute.GetBasicHealth(_healthAttributes);
+        _basicHealth = bha.value;
+        Debug.Log("Spawn health bar?");
+        sSFloatingHealthBar = SS_HealthBarPool.Instance!.SpawnHealthBar(this.gameObject, new Vector3(0, 1), bha);
+
+        _effectsController.AddEffect(
+            nameof(GoombaDeathEffect),
+            new GoombaDeathEffect(expectedLockout,
+            this,
+            new GoombaDeathEffect.GoombaDeathCompleteCallback[]
+            {
+                () =>
+                {
+                    _poolingManager!.Despawn(this.pool_id);
+                }
+            })
+        );
+
+        _effectsController.AddEffect(nameof(SSFadeInOutEffect), new SSFadeInOutEffect(0.2f, 0.5f, 2f, sSFloatingHealthBar));
+
     }
     protected new void FixedUpdate()
     {
@@ -29,11 +57,28 @@ public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
     }
     protected void Update()
     {
-        if (_basicHealth <= 0) Die();
+        if (_basicHealth <= 0)
+        {
+            this._currentState = EnemyState.Die;
+            Die();
+        }
+            if (_effectsController != null)
+        {
+            _effectsController.OnUpdate();
+        }
+    }
+    public new void Die()
+    {
+        var effect_params = new Vector3(rigidbody2D.linearVelocityX, rigidbody2D.linearVelocityY, rigidbody2D.linearVelocity.magnitude);
+        _effectsController.GetEffect(nameof(GoombaDeathEffect)).Start(new Vector3[]
+        {
+            effect_params,
+            new Vector3(5.0f,0,0),
+        });        
+        SS_HealthBarPool.Instance!.DespawnHealthBar(sSFloatingHealthBar);
+
     }
 
-#nullable enable
-    private Dictionary<string, float> lastHits = new();
     void OnCollisionEnter2D(Collision2D coll)
     {
         var _dir = this.rigidbody2D.transform.position - coll.transform.position;
@@ -92,6 +137,7 @@ public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
             if (damage.type == DamageType.Basic)
             {
                 _basicHealth -= damage.value;
+                this.rigidbody2D.AddForce(damage.position_radius*knockBackAmount+Vector3.up*knockUpAmount, ForceMode2D.Impulse); 
             }
             else if (damage.type == DamageType.Blast)
             {
@@ -102,6 +148,7 @@ public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
                 _basicHealth -= damage.value * mag;
             }
         }
+
         return this.rigidbody2D;
     }
 
@@ -114,6 +161,7 @@ public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
 
     public void ResetToReady()
     {
+        Debug.Log("ResetCalled");
         Start();
     }
 

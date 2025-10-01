@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-
+using System.Collections.Concurrent;
 public class EffectController
 {
-    private Dictionary<string, IEffect> _effects = new();
+    private ConcurrentDictionary<string, IEffect> _effects = new();
     public EffectController()
     {
 
@@ -15,14 +15,14 @@ public class EffectController
             _effects[identifier] = effect;
             return;
         }
-        _effects.Add(identifier, effect);
+        _effects.TryAdd(identifier, effect);
     }
     public void RemoveEffect(string identifier)
     {
         if (_effects.ContainsKey(identifier))
         {
             _effects[identifier].Stop();
-            _effects.Remove(identifier);
+            _effects.TryRemove(identifier,out var _);
         }
     }
     public IEffect GetEffect(string identifier)

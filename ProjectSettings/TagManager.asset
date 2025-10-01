@@ -49,5 +49,8 @@ TagManager:
   - name: Deco
     uniqueID: 3652570805
     locked: 0
+  - name: Foreground
+    uniqueID: 2847889339
+    locked: 0
   m_RenderingLayers:
   - Default
