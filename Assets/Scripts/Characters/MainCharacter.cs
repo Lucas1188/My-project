@@ -33,6 +33,9 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
     public float velCancelAmt = 0.9f;
     public float initialImpulse = 5.0f;
     public float lowspeedThreshold = 1.0f;
+    public float walledAccel = -1000f;
+    public float walledSlideSpeed = -10f;
+
     [Header("Dash")]
     public float dashForce = 12f;           // impulse applied for dash
     public float dashCooldown = 1f;         // minimum seconds between dashes
@@ -317,8 +320,18 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
         }
         //Sprite management here
     }
+    private float _wallspeed = 0;
     void FixedUpdate()
     {
+        if (walled)
+        {
+            if (_wallspeed > walledSlideSpeed)
+            {
+                Debug.Log("Wall Mecg");
+                _wallspeed += walledAccel * Time.fixedDeltaTime;
+            }
+            rb2D.position += new Vector2(0, _wallspeed * Time.fixedDeltaTime);
+        }
         if (holdToRepeat && jumpHeld)
         {
             TryJump();
@@ -395,10 +408,11 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
     void OnCollisionExit2D(Collision2D collision)
     {
         //collision.gameObject.tag use this on a dictionary of actions later
-        if (collision.gameObject.CompareTag("Ground"))
+        if (((1 << collision.gameObject.layer) & LayerMask.GetMask("Ground", "Obstacle")) > 0)
         {
-            //Debug.Log("Un Grounded");
+            Debug.Log("Un Grounded/Walled");
             grounded = false;
+            walled = false;
         }
     }
     
@@ -407,14 +421,24 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
         ContactPoint2D[] contacts = new ContactPoint2D[collision.contactCount];
         collision.GetContacts(contacts);
 
-        if ((collision.gameObject.layer & LayerMask.GetMask("Ground","Obstacle")) >0)
+        if (((1<<collision.gameObject.layer) & LayerMask.GetMask("Ground", "Obstacle")) > 0)
         {
-            int i = collision.GetContacts(contacts);
+            int i = contacts.Length;
             for (; i > 0; i--)
             {
-
+                var dp = Vector2.Dot(contacts[i-1].normal, Vector2.up);
+                if (dp < 0.2)
+                {
+                    Debug.Log("Walled");
+                    walled = true;
+                }
+                else
+                {
+                    Debug.Log("Ground");
+                    grounded = true;
+                }
             }
-            if (collision.gameObject.transform.position.y < this.rb2D.position.y)
+            if (grounded)
             {
                 //Debug.Log("Grounded");
                 ResetJumpsImmediate();

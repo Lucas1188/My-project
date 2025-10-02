@@ -7329,6 +7329,8 @@ MonoBehaviour:
   velCancelAmt: 6.41
   initialImpulse: 6.71
   lowspeedThreshold: 2.04
+  walledAccel: -6.5
+  walledSlideSpeed: -10
   dashForce: 24.2
   dashCooldown: 0.65
   dashUpAmount: 0.48

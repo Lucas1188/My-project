@@ -99,7 +99,7 @@ public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
                 }
             });
         }
-        else if ((1 < collision_layer)& LayerMask.GetMask(new string[] { "Obstacle", "Ground" })!=0)
+        else if (((1 << collision_layer)& LayerMask.GetMask(new string[] { "Obstacle", "Ground" }))!=0)
         {
             this.dir = Mathf.Sign(_dir.x);// >= 0 ? 1 : -1;
             //Debug.Log($"Goomba Hit something {_dir} {this.rigidbody2D.transform.position} {coll.otherCollider.transform.position}setting dir to {this.dir}");
