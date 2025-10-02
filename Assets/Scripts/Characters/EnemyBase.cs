@@ -19,8 +19,8 @@ public class EnemyBase : MonoBehaviour
     protected float dir = 1;
     private Vector2 _spawnPoint = Vector2.zero;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    protected Rigidbody2D rigidbody2D;
-    protected Collider2D collider2D;
+    protected new Rigidbody2D rigidbody2D;
+    protected new Collider2D collider2D;
     protected void Die()
     {
         //Play animation if any

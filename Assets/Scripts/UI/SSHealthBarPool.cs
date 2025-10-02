@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class SS_HealthBarPool : Singleton<SS_HealthBarPool>
+public class SSHealthBarPool : Singleton<SSHealthBarPool>
 {
     private PoolingManager poolingManager;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -17,18 +17,22 @@ public class SS_HealthBarPool : Singleton<SS_HealthBarPool>
     {
         if (gameObject == null) Debug.Log("No GO");
         if (poolingManager == null) return null;
-        var go = poolingManager.Spawn(gameObject.transform.position + Offset, Vector3.zero).GetComponent<SSFloatingHealthBar>();
-        go.Health = healthAndAttributes;
-        go.GoTransform = gameObject.transform;
-        go.Offset = Offset;
-        return go;
+        var go = poolingManager.Spawn(gameObject.transform.position + Offset, Vector3.zero,
+            new SSFloatingHealthBar.SSHealthbarParams(healthAndAttributes, gameObject.transform, Offset)
+        );
+        return go.GetComponent<SSFloatingHealthBar>();
     }
     public void DespawnHealthBar(SSFloatingHealthBar healthBar)
     {
         var ipoolable = healthBar.GetComponent<IPoolable>();
         if (ipoolable != null)
         {
+            Debug.Log($"SSHealthbar pooling Despawn {ipoolable.pool_id}");
             poolingManager.Despawn(ipoolable.pool_id);
+        }
+        else
+        {
+            Debug.Log($"SSHealthbar pooling failed to despawn since healthbar is null");
         }
     }
 }

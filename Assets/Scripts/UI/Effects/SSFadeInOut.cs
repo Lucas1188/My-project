@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class SSFadeInOutEffect : IEffect
 {
-    private float alpha = 0;
     private float _fadeInTime = 0;
     private float _fadeOutTime = 0;
     private float _visibleTime = 0;
@@ -21,7 +20,6 @@ public class SSFadeInOutEffect : IEffect
         _fadeOutTime = fadeOutTime;
         _visibleTime = visibleTime;
         this.screenSpacePropeties = screenSpacePropeties;
-
     }
     public void actionInUpdate()
     {
@@ -59,6 +57,11 @@ public class SSFadeInOutEffect : IEffect
 
     public bool IsInEffect()
     {
+        //Hacky set alpha to 0
+        if (_fadeState == FadeState.Hidden)
+        {
+            screenSpacePropeties.SetAlpha(0);
+        }
         return _fadeState != FadeState.Hidden;
     }
 

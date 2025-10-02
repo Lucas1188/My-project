@@ -1,5 +1,7 @@
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using UnityEngine;
+#nullable enable
 /// <summary>
 /// Pooling manager to manage runtime allocation and deallocation of assets
 /// </summary>
@@ -13,7 +15,7 @@ public class PoolingManager : MonoBehaviour
     public bool UseAuthorTimeObjects;
     public List<GameObject> AuthoringTimeReferences;
     private List<(GameObject, IPoolable)> Pool = new();
-    private Stack<int> free_objs = new();
+    private ConcurrentStack<int> free_objs = new();
     void Awake()
     {
         HandleInitialLoad();
@@ -26,7 +28,7 @@ public class PoolingManager : MonoBehaviour
             if (poolable.start_enabled)
             {
                 poolable.ResetToReady();
-                poolable.OnAllocate();
+                poolable.OnAllocate(null);
             }
         }
     }
@@ -55,7 +57,7 @@ public class PoolingManager : MonoBehaviour
                     poolable.pool_id = i;
                     poolable.poolingManager = this;
 
-                    //Debug.Log($"Attached from reference pool: {i}");
+                    Debug.Log($"Attached from reference pool: {i}");
                     i++;
                 }
             }
@@ -63,31 +65,28 @@ public class PoolingManager : MonoBehaviour
         for (; i < PoolCount; i++)
         {
             var _obj = Instantiate(PreFab, this.gameObject.transform);
-            //Debug.Log($"Created new from Prefab: {i}");
             var _iface = _obj.gameObject.GetComponent<IPoolable>();
             //Debug.Assert(_iface != null, "Invalid type instantiated at runtime");
             _iface.pool_id = i;
             _iface.poolingManager = this;
-            ResetObject(_iface);
+            _iface.OnRelease();
+            //ResetObject(_iface);
             Pool.Add((_obj, _iface));
             free_objs.Push(i);
         }
     }
-    public GameObject Spawn(Vector3 position, Vector3 velocity)
+    public GameObject? Spawn(Vector3 position, Vector3 velocity,object? initialParams)
     {
-        Debug.Log( "Spawn Called");
-
         if (free_objs.TryPop(out var idx))
         {
             var obj = Pool[idx];
             var poolable = obj.Item2;
             poolable.ResetToReady();
             poolable.MoveToPoint(position, velocity);
-            poolable.OnAllocate();
-            Debug.Log("Spawn");
+            poolable.OnAllocate(initialParams);
+            //Debug.Log($"Spawn new {poolable.GetType()} : {idx} {free_objs.Count}");
             return obj.Item1;
         }
-        Debug.Log( "No more to pop");
         return null;
     }
     public void Despawn(int idx)
@@ -101,7 +100,7 @@ public class PoolingManager : MonoBehaviour
     private void ResetObject(IPoolable poolableObject)
     {
         poolableObject.OnRelease();
-        poolableObject.ResetToReady();
+        //Debug.Log($"Some thing returned {poolableObject.GetType()} : {poolableObject.pool_id}");
         free_objs.Push(poolableObject.pool_id);
     }
     void OnDestroy()

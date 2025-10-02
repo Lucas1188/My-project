@@ -11,19 +11,18 @@ public class Handgun : MonoBehaviour, IWieldable
     public float maxDistance;
     public float gunDamage;
     public LayerMask canDamage;
-    public Transform gunPoint;
-    private Animator animator;
-    private ParticleSystem bulletLine;
-    private ParticleSystem bulletCasing;
+    public Transform? gunPoint;
+    private Animator? animator;
+    private ParticleSystem? bulletLine;
+    private ParticleSystem? bulletCasing;
     private WeaponsController? parentController;
+    private AudioManager? audioManager;
     private bool firing = false;
     private float lastFireTime;
     private float lastTriggerResetTime;
     private bool isTriggerDown = false;
     public bool allowAuto;
     private float fire_interval;
-    //We want to do async raycasts later
-
     public string GetWeaponName()
     {
         return nameof(Handgun);
@@ -71,16 +70,20 @@ public class Handgun : MonoBehaviour, IWieldable
 
     void Awake()
     {
-        _raycastHits = new();
         animator = this.gameObject.GetComponent<Animator>();
-        bulletLine = this.gameObject.GetComponent<ParticleSystem>();
-        bulletCasing = this.gameObject.GetComponentInChildren<ParticleSystem>();
+        bulletCasing = this.gameObject.GetComponent<ParticleSystem>();
+        bulletLine = this.gameObject.GetComponentInChildren<ParticleSystem>();
+        audioManager = this.gameObject.GetComponent<AudioManager>();
         SetAnimatorToFiringSpeed();
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         fire_interval = fireRate < float.MinValue ? float.MaxValue : 1 / fireRate;
+        var er = bulletCasing!.emission;
+        er.rateOverTime = fireRate; //Unity magic??
+        var erl = bulletLine!.emission;
+        erl.rateOverTime = fireRate; //Unity magic??
         SetAnimatorToIdle();
     }
     // Update is called once per frame
@@ -101,6 +104,7 @@ public class Handgun : MonoBehaviour, IWieldable
                     }
                     int total_fires = (int)((cur_time - lastFireTime) / fire_interval);
                     //Schedule raycast?
+                    audioManager!.OneShot();
                     _total_fire += total_fires;
                     lastFireTime = cur_time;
                     return;
@@ -115,14 +119,14 @@ public class Handgun : MonoBehaviour, IWieldable
         
     }
     private int _total_fire = 0;
-    private ConcurrentQueue<RaycastHit2D> _raycastHits;
+    private ConcurrentQueue<RaycastHit2D>? _raycastHits = new();
     void FixedUpdate()
     {
         if (_total_fire > 0)
         {
             for (int i = _total_fire - 1; i >= 0; i--)
             {
-                _raycastHits.Enqueue(Physics2D.Raycast(this.gunPoint.position, Vector2.right * Mathf.Sign(this.transform.lossyScale.x), maxDistance,canDamage));
+                _raycastHits!.Enqueue(Physics2D.Raycast(this.gunPoint!.position, Vector2.right * Mathf.Sign(this.transform.lossyScale.x), maxDistance,canDamage));
                 _total_fire--;
             }
         }
@@ -149,7 +153,7 @@ public class Handgun : MonoBehaviour, IWieldable
             animator.SetBool("firing", true);
             animator.SetFloat("speed", fireRate * 3);
             //animator.speed = fireRate * animator.GetCurrentAnimatorClipInfo(0)[0].clip.length;
-            Debug.Log($"Animator set to firing {animator.speed}");
+//            Debug.Log($"Animator set to firing {animator.speed}");
         }
         if (bulletLine != null)
         {
@@ -162,7 +166,7 @@ public class Handgun : MonoBehaviour, IWieldable
     }
     void LateUpdate()
     {
-        while (_raycastHits.TryDequeue(out var result))
+        while (_raycastHits!.TryDequeue(out var result))
         {
             if (result.collider != null)
             {
@@ -171,13 +175,13 @@ public class Handgun : MonoBehaviour, IWieldable
                 _damageable.TakeDamage(new Damage [] {new(){
                     type = DamageType.Basic,
                     value = gunDamage,
-                    position_radius = ((Vector3)result.point- this.gunPoint.position).normalized,
+                    position_radius = ((Vector3)result.point- this.gunPoint!.position).normalized,
                 } });
             }
         }
     }
     void OnDestroy()
     {
-        _raycastHits.Clear();
+        _raycastHits!.Clear();
     }
 }

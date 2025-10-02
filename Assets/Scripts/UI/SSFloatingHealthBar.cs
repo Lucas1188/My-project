@@ -13,13 +13,9 @@ public class SSFloatingHealthBar : MonoBehaviour, IPoolable, IScreenSpacePropeti
     [Range(0, 1f)]
     public float lerpAggression;
     public Vector3 lastWorldCoord;
-    [Header("UX Properties")]
-    public bool useVisibleOnHitOnly = true;
-    public AnimationCurve fadeCurve;
-    public float totalFadeTime = 2f;
     private Rigidbody2D parentRb;
     private RectTransform rectTransform;
-    private Image parentImage;
+    private Image[] childImages;
     private Slider slider;
     [HideInInspector]
     public HealthAttribute Health;
@@ -48,15 +44,21 @@ public class SSFloatingHealthBar : MonoBehaviour, IPoolable, IScreenSpacePropeti
             rectTransform.position = Camera.main.WorldToScreenPoint(world_coord);
         }
     }
-
-    public void OnAllocate()
+#nullable enable
+    public void OnAllocate(object? initialParams)
     {
         this.gameObject.SetActive(true);
+        var _p = (SSHealthbarParams?)initialParams;
+        if (_p == null) return;
+        Health = _p._healthAttribute;
+        GoTransform = _p._parentTransform;
+        Offset = _p._offset;
     }
 
     public void OnRelease()
     {
         this.gameObject.SetActive(false);
+        ResetToReady();
     }
 
     public void ResetToReady()
@@ -79,7 +81,7 @@ public class SSFloatingHealthBar : MonoBehaviour, IPoolable, IScreenSpacePropeti
             parentRb = GoTransform.gameObject.GetComponent<Rigidbody2D>();
             lastWorldCoord = (Vector3)parentRb.position + Offset;
         }
-        if (parentImage == null) parentImage = GetComponent<Image>();
+        if (childImages == null) childImages = GetComponentsInChildren<Image>();
     }
 
     // Update is called once per frame
@@ -109,9 +111,13 @@ public class SSFloatingHealthBar : MonoBehaviour, IPoolable, IScreenSpacePropeti
 
     public void SetAlpha(float value)
     {
-        var c = parentImage.color;
-        c.a = value;
-        parentImage.color = c;
+        foreach (var i in childImages)
+        {
+            var c = i.color;
+            c.a = value;
+            i.color = c;
+        }
+
     }
 
     public void SetColor(Color color)
@@ -126,5 +132,16 @@ public class SSFloatingHealthBar : MonoBehaviour, IPoolable, IScreenSpacePropeti
     public void Release()
     {
         poolingManager.Despawn(this._poolid);
+    }
+    public class SSHealthbarParams
+    {
+        public SSHealthbarParams(HealthAttribute healthAttribute, Transform parentTransform, Vector3 offset) {
+            _healthAttribute = healthAttribute;
+            _parentTransform = parentTransform;
+            _offset = offset;
+        }
+        public HealthAttribute _healthAttribute { get; private set; }
+        public Transform _parentTransform { get; private set; }
+        public Vector3 _offset { get; private set; }
     }
 }

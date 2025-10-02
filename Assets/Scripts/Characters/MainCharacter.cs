@@ -8,67 +8,9 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
     private Rigidbody2D rb2D;
     private MarioActions marioActions;
     private HealthAttribute BasicHealth;
-    void Awake()
-    {
-        GameManager.Instance.RegisterControllable(this);
-        marioActions = new MarioActions();
-        marioActions.MarioMovement.Move.started += OnMovement;
-        marioActions.MarioMovement.Move.canceled += OnMovement;
-        marioActions.MarioMovement.Jump.started += OnJumpStarted;
-        marioActions.MarioMovement.Jump.canceled += OnJumpCanceled;
-        marioActions.MarioMovement.DashLeft.performed += OnDashLeft;
-        marioActions.MarioMovement.DashLeft.canceled += OnDashLeft;
-        marioActions.MarioMovement.DashRight.performed += OnDashRight;
-        marioActions.MarioMovement.DashRight.canceled += OnDashRight;
-        marioActions.MarioMovement.DashLeftMod.performed += OnDashLeftMod;
-        marioActions.MarioMovement.DashRightMod.performed += OnDashRightMod;
-        animator = this.gameObject.GetComponent<Animator>();
-
-    }
-
-
-    void Start()
-    {
-        foreach (var ha in _BasicHealth)
-        {
-            var h = Instantiate(ha);
-            HealthAttributes.Add(h.type, h);
-        }
-        BasicHealth = HealthAttribute.GetBasicHealth(HealthAttributes.Values.ToList());
-        this.rb2D = this.gameObject.GetComponent<Rigidbody2D>();
-        ResetJumpsImmediate();
-        healthbar = SS_HealthBarPool.Instance.SpawnHealthBar(this.gameObject, Vector3.up * defaultUpPosition, BasicHealth);
-
-        _effectsController.AddEffect(
-            nameof(KnockBackEffect2D),
-            new KnockBackEffect2D(knockBackAmount,
-            expectedLockout,
-            (t) =>
-                {
-                    moveInput = Vector2.zero;
-                    marioActions?.MarioMovement.Disable();
-                    expectedLockout = t;
-                },
-            () =>
-                {
-                    marioActions?.MarioMovement.Enable();
-                },
-            this.rb2D
-            )
-        );
-    }
+   
     private SSFloatingHealthBar healthbar;
-    private void OnEnable()
-    {
-        marioActions?.MarioMovement.Enable();
-    }
 
-    private void OnDisable()
-    {
-        marioActions?.MarioMovement.Disable();
-        if (healthbar != null) SS_HealthBarPool.Instance.DespawnHealthBar(healthbar);
-        healthbar = null;
-    }
     //Controls Section for controllable character
     private bool isInControl;
     private bool camerasettings_changed = false;
@@ -123,15 +65,78 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
     private float lastDashTime = -999f;
     private bool dashAvailable = true;
     private bool grounded = false;
+    private bool walled = false;
     private bool spritesFacingRight = true;
     private Animator animator;
 
     [Header("UI Settings")]
     [SerializeField]
     private float defaultUpPosition = 5.0f;
+     private EffectController _effectsController = new();
+    [Header("External Effects")]
     [SerializeField]
-    private bool enableDynamicFloating = false;
+    private float knockBackAmount;
+    [SerializeField]
+    private float expectedLockout = 0.5f;
+    void Awake()
+    {
+        GameManager.Instance.RegisterControllable(this);
+        marioActions = new MarioActions();
+        marioActions.MarioMovement.Move.started += OnMovement;
+        marioActions.MarioMovement.Move.canceled += OnMovement;
+        marioActions.MarioMovement.Jump.started += OnJumpStarted;
+        marioActions.MarioMovement.Jump.canceled += OnJumpCanceled;
+        marioActions.MarioMovement.DashLeft.performed += OnDashLeft;
+        marioActions.MarioMovement.DashLeft.canceled += OnDashLeft;
+        marioActions.MarioMovement.DashRight.performed += OnDashRight;
+        marioActions.MarioMovement.DashRight.canceled += OnDashRight;
+        marioActions.MarioMovement.DashLeftMod.performed += OnDashLeftMod;
+        marioActions.MarioMovement.DashRightMod.performed += OnDashRightMod;
+        animator = this.gameObject.GetComponent<Animator>();
 
+    }
+    void Start()
+    {
+        foreach (var ha in _BasicHealth)
+        {
+            var h = Instantiate(ha);
+            HealthAttributes.Add(h.type, h);
+        }
+        BasicHealth = HealthAttribute.GetBasicHealth(HealthAttributes.Values.ToList());
+        this.rb2D = this.gameObject.GetComponent<Rigidbody2D>();
+        ResetJumpsImmediate();
+        Debug.Log($"{gameObject.name} spawn health bar");
+        healthbar = SSHealthBarPool.Instance.SpawnHealthBar(this.gameObject, Vector3.up * defaultUpPosition, BasicHealth);
+
+        _effectsController.AddEffect(
+            nameof(KnockBackEffect2D),
+            new KnockBackEffect2D(knockBackAmount,
+            expectedLockout,
+            (t) =>
+                {
+                    moveInput = Vector2.zero;
+                    marioActions?.MarioMovement.Disable();
+                    expectedLockout = t;
+                },
+            () =>
+                {
+                    marioActions?.MarioMovement.Enable();
+                },
+            this.rb2D
+            )
+        );
+    }
+    private void OnEnable()
+    {
+        marioActions?.MarioMovement.Enable();
+    }
+
+    private void OnDisable()
+    {
+        marioActions?.MarioMovement.Disable();
+        if (healthbar != null) SSHealthBarPool.Instance.DespawnHealthBar(healthbar);
+        healthbar = null;
+    }
     public void OnControlRemoved()
     {
         isInControl = false;
@@ -392,17 +397,26 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
         //collision.gameObject.tag use this on a dictionary of actions later
         if (collision.gameObject.CompareTag("Ground"))
         {
-            Debug.Log("Un Grounded");
+            //Debug.Log("Un Grounded");
             grounded = false;
         }
     }
+    
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Ground"))
+        ContactPoint2D[] contacts = new ContactPoint2D[collision.contactCount];
+        collision.GetContacts(contacts);
+
+        if ((collision.gameObject.layer & LayerMask.GetMask("Ground","Obstacle")) >0)
         {
+            int i = collision.GetContacts(contacts);
+            for (; i > 0; i--)
+            {
+
+            }
             if (collision.gameObject.transform.position.y < this.rb2D.position.y)
             {
-                Debug.Log("Grounded");
+                //Debug.Log("Grounded");
                 ResetJumpsImmediate();
                 if (Time.time - lastJumpTime <= jumpBuffer) //Check jumpbuffer
                 {
@@ -468,11 +482,6 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
             }
         }
     }
-    private EffectController _effectsController = new();
-    [Header("External Effects")]
-    [SerializeField]
-    private float knockBackAmount;
-    [SerializeField]
-    private float expectedLockout = 0.5f;
+   
 
 }

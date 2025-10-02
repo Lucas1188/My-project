@@ -6,7 +6,7 @@ using UnityEngine;
 public class GameManager : Singleton<GameManager>
 {
     public float KillZ = -100;
-    public BoxCollider2D cameraBounds; 
+    public BoxCollider2D? cameraBounds; 
     private DateTime _startTime;
     private DateTime _endTime = DateTime.MinValue;
     private bool _firstframe = false;
@@ -18,7 +18,7 @@ public class GameManager : Singleton<GameManager>
     public event GameOverHandler? OnGameOver;
     private int _currentControlling = -1;
     public List<IControllable> controllables =new();
-    public GameObject gameOverScreen;
+    public GameObject? gameOverScreen;
     /// <summary>
     /// Components must register this during the awake call so that it will be ready by Start
     /// </summary>

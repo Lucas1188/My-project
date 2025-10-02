@@ -2,7 +2,7 @@ using UnityEngine;
 #nullable enable
 public class MainCamera : MonoBehaviour
 {
-    private Camera _camera;
+    private Camera? _camera;
     public BoxCollider2D? boundsAsset;
     void Awake()
     {   //Ensure MainCamera is executing in default time
@@ -80,7 +80,11 @@ public class MainCamera : MonoBehaviour
             Debug.Log("Grabbing bounds");
             return;
         }
-
+        if (_camera == null)
+        {
+            Debug.LogError("No Camera!");
+            return;
+        }
         float camHeight = _camera.orthographicSize * 2;
         float camWidth = camHeight * _camera.aspect;
 

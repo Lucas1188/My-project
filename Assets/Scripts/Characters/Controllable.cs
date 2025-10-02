@@ -1,7 +1,7 @@
 using UnityEngine;
 public class ControllableCharacter : MonoBehaviour, IControllable
 {
-    private Rigidbody2D rigidbody2D;
+    private new Rigidbody2D rigidbody2D;
     void Awake()
     {
         GameManager.Instance.RegisterControllable(this);
