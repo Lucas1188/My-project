@@ -4,9 +4,9 @@ using UnityEngine;
 public class HandgunAudioSource : MonoBehaviour,IPoolable
 {
     private AudioSource audioSource;
-    private PoolingManager _poolingManager;
+    private PoolingManager? _poolingManager;
     private int _poolid = -1;
-    public PoolingManager poolingManager { get => _poolingManager; set => _poolingManager = value; }
+    public PoolingManager poolingManager { get => _poolingManager!; set => _poolingManager = value; }
     public int pool_id { get => _poolid; set => _poolid = value; }
     public bool start_enabled { get => false; set => _=value; }
     public void Play()

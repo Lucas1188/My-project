@@ -125,7 +125,7 @@ public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
     {
         throw new NotImplementedException();
     }
-
+    private int _OffsetSlot = 0;    
     public Rigidbody2D TakeDamage(Damage[] damages)
     {
         foreach (var damage in damages)
@@ -134,6 +134,17 @@ public class Goomba : EnemyBase, IDamageable, IHealthAttributes, IPoolable
             {
                 _basicHealth!.value -= damage.value;
                 this.rigidbody2D.AddForce(damage.position_radius * knockBackAmount + Vector3.up * knockUpAmount, ForceMode2D.Impulse);
+                var _ssparams = new SSHitMarkers.SSHitMarkersParams();
+                _ssparams.followObject = this.rigidbody2D.gameObject;
+                _ssparams.Offset = new Vector2(-0.1f + _OffsetSlot*0.1f, 0.1f + _OffsetSlot*0.4f);
+                _OffsetSlot++;
+                _OffsetSlot %= 5;
+                var _randx = UnityEngine.Random.Range(-0.1f,0.1f);
+                var _randy = UnityEngine.Random.Range(1.7f,2f);
+                _ssparams.Speed = new Vector2(_randx, _randy);
+                _ssparams.value = Mathf.RoundToInt(damage.value).ToString();
+
+                SSHitMarkerPool.Instance!.SpawnHitMarker(_ssparams);
             }
             else if (damage.type == DamageType.Blast)
             {

@@ -100,6 +100,7 @@ public class Handgun : MonoBehaviour, IWieldable
                     if (!firing)
                     {
                         SetAnimatorToFiringSpeed();
+                        lastFireTime = cur_time-(fire_interval*1.01f); // Gib you one free
                         firing = true;
                     }
                     int total_fires = (int)((cur_time - lastFireTime) / fire_interval);

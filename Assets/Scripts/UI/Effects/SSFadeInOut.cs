@@ -36,7 +36,7 @@ public class SSFadeInOutEffect : IEffect
 
         if (_fadeState == FadeState.FadeOut)
         {
-            var a = Mathf.Clamp01((Time.time - lastStateTime) / _fadeOutTime);
+            var a = Mathf.Clamp01(1-(Time.time - lastStateTime) / _fadeOutTime);
             screenSpacePropeties.SetAlpha(a);
             if (a <= 0f)
             {

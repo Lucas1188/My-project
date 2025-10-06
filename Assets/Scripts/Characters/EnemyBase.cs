@@ -1,4 +1,3 @@
-using UnityEditor.Callbacks;
 using UnityEngine;
 public enum EnemyState
 {
@@ -25,7 +24,7 @@ public class EnemyBase : MonoBehaviour
     {
         //Play animation if any
         _currentState = EnemyState.Die;
-        Debug.Log($"Goomba instance {gameObject.GetInstanceID()} Died!");
+        //Debug.Log($"Goomba instance {gameObject.GetInstanceID()} Died!");
     }
     public void Spawn(Vector2 spawn_point)
     {

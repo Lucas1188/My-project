@@ -327,7 +327,6 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
         {
             if (_wallspeed > walledSlideSpeed)
             {
-                Debug.Log("Wall Mecg");
                 _wallspeed += walledAccel * Time.fixedDeltaTime;
             }
             rb2D.position += new Vector2(0, _wallspeed * Time.fixedDeltaTime);
@@ -468,8 +467,10 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
                     if (_effectsController != null)
                     {
                         var eff = _effectsController.GetEffect(nameof(KnockBackEffect2D));
-                        eff.Start(new Vector3[] { (this.transform.position - d.position_radius).normalized });
-                        Debug.LogWarning($"Contact: {(this.transform.position - d.position_radius).x}");
+                        eff.Start(new Vector3[] {
+                            (this.transform.position - d.position_radius).normalized
+                        });
+                        //Debug.LogWarning($"Contact: {(this.transform.position - d.position_radius).x}");
                     }
                     break;
             }
@@ -477,19 +478,11 @@ public class MainCharacter : MonoBehaviour, IControllable, IDamageable, IHealthA
         return null;
     }
 
-    public HealthAttribute[] ReportHealth()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void TakeHealth(HealthAttribute[] healthAndAttributes)
-    {
-        throw new NotImplementedException();
-    }
-
     HealthAttribute[] IHealthAttributes.ReportHealthAttributes()
     {
-        throw new NotImplementedException();
+        var retlist = new HealthAttribute[HealthAttributes.Count];
+        HealthAttributes.Values.CopyTo(retlist, 0);
+        return retlist;
     }
 
     void IHealthAttributes.TakeHealth(HealthAttribute[] healthAndAttributes)
